@@ -205,6 +205,68 @@ function showResults() {
   renderResults();
 }
 
+/* ---------- User Profile ---------- */
+const ANSWER_LABELS = {
+  investment_style: {
+    ko: { conservative: '안정형', balanced: '균형형', aggressive: '공격형' },
+    en: { conservative: 'Conservative', balanced: 'Balanced', aggressive: 'Aggressive' },
+  },
+  investment_horizon: {
+    ko: { short: '단기 (1~3개월)', medium: '중기 (3~6개월)', long: '장기 (6개월+)' },
+    en: { short: 'Short (1-3 mo)', medium: 'Medium (3-6 mo)', long: 'Long (6+ mo)' },
+  },
+  interest_sectors: {
+    ko: { tech: 'IT/반도체', bio: '바이오/헬스케어', finance: '금융/보험', energy: '에너지/화학', consumer: '소비재/유통', manufacturing: '제조/산업재', entertainment: '엔터/미디어', auto: '자동차/모빌리티' },
+    en: { tech: 'IT/Semiconductors', bio: 'Bio/Healthcare', finance: 'Finance', energy: 'Energy', consumer: 'Consumer', manufacturing: 'Manufacturing', entertainment: 'Entertainment', auto: 'Automotive' },
+  },
+  risk_tolerance: {
+    ko: { '5': '5% 이내', '10': '10% 이내', '20': '20% 이내', '30': '30% 이상' },
+    en: { '5': 'Within 5%', '10': 'Within 10%', '20': 'Within 20%', '30': '30%+' },
+  },
+  investment_amount: {
+    ko: { small: '100만원 미만', medium: '100~500만원', large: '500~2000만원', xlarge: '2000만원 이상' },
+    en: { small: 'Under ₩1M', medium: '₩1M–₩5M', large: '₩5M–₩20M', xlarge: 'Over ₩20M' },
+  },
+};
+
+function renderUserProfile() {
+  const lang = getLang();
+  const grid = document.getElementById('profileGrid');
+  grid.innerHTML = '';
+  document.getElementById('profileTitle').textContent = t('profileTitle');
+
+  const fields = [
+    { key: 'investment_style', labelKey: 'profileStyle', icon: '🎯' },
+    { key: 'investment_horizon', labelKey: 'profileHorizon', icon: '⏱' },
+    { key: 'interest_sectors', labelKey: 'profileSectors', icon: '📊' },
+    { key: 'risk_tolerance', labelKey: 'profileRisk', icon: '🛡' },
+    { key: 'investment_amount', labelKey: 'profileAmount', icon: '💰' },
+  ];
+
+  fields.forEach(f => {
+    const rawVal = answers[f.key];
+    const labels = ANSWER_LABELS[f.key]?.[lang] || {};
+    let displayVal = '';
+
+    if (Array.isArray(rawVal)) {
+      displayVal = rawVal.map(v => labels[v] || v).join(', ');
+    } else {
+      displayVal = labels[rawVal] || rawVal || '—';
+    }
+
+    const item = document.createElement('div');
+    item.className = 'profile-item';
+    item.innerHTML = `
+      <span class="profile-icon">${f.icon}</span>
+      <div class="profile-item-content">
+        <span class="profile-label">${t(f.labelKey)}</span>
+        <span class="profile-value">${displayVal}</span>
+      </div>
+    `;
+    grid.appendChild(item);
+  });
+}
+
 /* ---------- Results Rendering ---------- */
 function renderResults() {
   if (!analysisResult) return;
@@ -220,6 +282,9 @@ function renderResults() {
   document.getElementById('summaryTitle').textContent = t('analysisTitle');
   document.getElementById('summaryText').textContent =
     lang === 'ko' ? r.market_summary : r.market_summary_en;
+
+  // User profile summary
+  renderUserProfile();
 
   // Stock cards
   const grid = document.getElementById('stockGrid');

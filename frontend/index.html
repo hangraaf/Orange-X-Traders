@@ -12,15 +12,62 @@
 
   <link rel="stylesheet" href="css/style.css" />
 
-  <!-- Favicon (orange square) -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23d4956a'/><text x='50' y='68' font-size='50' font-weight='bold' text-anchor='middle' fill='white'>X</text></svg>" />
+  <!-- Favicon (orange fruit) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='55' rx='38' ry='36' fill='%23d4956a'/><path d='M50 19 C50 12 55 6 62 8' stroke='%234a8c4a' stroke-width='3' fill='none'/><ellipse cx='62' cy='7' rx='6' ry='3' fill='%234a8c4a' transform='rotate(-30 62 7)'/><line x1='32' y1='35' x2='68' y2='75' stroke='white' stroke-width='4' stroke-linecap='round'/><line x1='68' y1='35' x2='32' y2='75' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>" />
 </head>
 <body>
 
   <!-- ========== LANDING ========== -->
   <section id="landing" style="display:flex">
     <div class="logo-area">
-      <div class="logo-mark"><span>X</span></div>
+      <div class="logo-mark">
+        <svg class="logo-svg" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+          <!-- Orange fruit body -->
+          <defs>
+            <radialGradient id="orangeGrad" cx="45%" cy="40%" r="55%">
+              <stop offset="0%" stop-color="#e8a96a"/>
+              <stop offset="70%" stop-color="#d4956a"/>
+              <stop offset="100%" stop-color="#c47f55"/>
+            </radialGradient>
+            <radialGradient id="orangeGradSm" cx="45%" cy="40%" r="55%">
+              <stop offset="0%" stop-color="#e8a96a"/>
+              <stop offset="70%" stop-color="#d4956a"/>
+              <stop offset="100%" stop-color="#c47f55"/>
+            </radialGradient>
+          </defs>
+          <!-- Stem -->
+          <path d="M60 38 C60 28 58 22 60 18" stroke="#8B6914" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <!-- Leaf with sway animation -->
+          <g class="leaf-sway">
+            <path d="M60 22 C65 14 78 10 82 16 C78 20 66 22 60 22Z" fill="#5da65d"/>
+            <path d="M60 22 C68 15 78 13 82 16" stroke="#4a8c4a" stroke-width="1" fill="none"/>
+          </g>
+          <!-- Orange body -->
+          <ellipse cx="60" cy="72" rx="42" ry="40" fill="url(#orangeGrad)"/>
+          <!-- Subtle highlight -->
+          <ellipse cx="48" cy="60" rx="16" ry="12" fill="rgba(255,255,255,0.12)"/>
+          <!-- Knife (left-to-right diagonal) -->
+          <g transform="translate(60,72)">
+            <!-- Knife blade -->
+            <line x1="-18" y1="-18" x2="8" y2="12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Knife handle -->
+            <line x1="8" y1="12" x2="18" y2="22" stroke="#f5f3ef" stroke-width="5" stroke-linecap="round"/>
+            <line x1="8" y1="12" x2="18" y2="22" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <!-- Fork (right-to-left diagonal) -->
+          <g transform="translate(60,72)">
+            <!-- Fork handle -->
+            <line x1="-18" y1="22" x2="-8" y2="12" stroke="#f5f3ef" stroke-width="5" stroke-linecap="round"/>
+            <line x1="-18" y1="22" x2="-8" y2="12" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+            <!-- Fork tines -->
+            <line x1="-8" y1="12" x2="18" y2="-18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Fork prongs -->
+            <line x1="14" y1="-14" x2="20" y2="-22" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <line x1="16" y1="-12" x2="24" y2="-17" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="-16" x2="15" y2="-25" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
       <h1 class="brand-name" id="brandName">Orange X Traders</h1>
       <p class="brand-tagline" id="brandTagline">10가지 투자 계명 기반 AI 종목 추천</p>
     </div>
@@ -53,7 +100,16 @@
       <div class="container">
         <div class="header-inner">
           <div class="header-logo">
-            <div class="header-logo-mark"><span>X</span></div>
+            <div class="header-logo-mark">
+              <svg class="logo-svg-sm" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+                <path d="M60 38 C60 28 58 22 60 18" stroke="#8B6914" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <g class="leaf-sway"><path d="M60 22 C65 14 78 10 82 16 C78 20 66 22 60 22Z" fill="#5da65d"/><path d="M60 22 C68 15 78 13 82 16" stroke="#4a8c4a" stroke-width="1" fill="none"/></g>
+                <ellipse cx="60" cy="72" rx="42" ry="40" fill="url(#orangeGradSm)"/>
+                <ellipse cx="48" cy="60" rx="16" ry="12" fill="rgba(255,255,255,0.12)"/>
+                <g transform="translate(60,72)"><line x1="-18" y1="-18" x2="8" y2="12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="8" y1="12" x2="18" y2="22" stroke="#f5f3ef" stroke-width="5" stroke-linecap="round"/><line x1="8" y1="12" x2="18" y2="22" stroke="#ddd" stroke-width="3" stroke-linecap="round"/></g>
+                <g transform="translate(60,72)"><line x1="-18" y1="22" x2="-8" y2="12" stroke="#f5f3ef" stroke-width="5" stroke-linecap="round"/><line x1="-18" y1="22" x2="-8" y2="12" stroke="#ddd" stroke-width="3" stroke-linecap="round"/><line x1="-8" y1="12" x2="18" y2="-18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="14" y1="-14" x2="20" y2="-22" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="-12" x2="24" y2="-17" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="-16" x2="15" y2="-25" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+              </svg>
+            </div>
             <span class="header-brand" id="headerBrand">Orange X Traders</span>
           </div>
           <div class="header-actions">
@@ -65,6 +121,12 @@
     </header>
 
     <main class="container">
+      <!-- User Profile Summary -->
+      <div class="user-profile-card fade-in" id="userProfileCard">
+        <h3 class="profile-title" id="profileTitle">나의 투자 프로필</h3>
+        <div class="profile-grid" id="profileGrid"></div>
+      </div>
+
       <!-- Market Summary -->
       <div class="market-summary fade-in">
         <h2 id="summaryTitle">분석 결과</h2>

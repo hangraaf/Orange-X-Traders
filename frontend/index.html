@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orange X Traders</title>
+  <meta name="description" content="AI 기반 주식 종목 추천 – 10가지 투자 계명" />
+
+  <!-- Pretendard font for Korean typography -->
+  <link rel="stylesheet" as="style" crossorigin
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Favicon (orange square) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23d4956a'/><text x='50' y='68' font-size='50' font-weight='bold' text-anchor='middle' fill='white'>X</text></svg>" />
+</head>
+<body>
+
+  <!-- ========== LANDING ========== -->
+  <section id="landing" style="display:flex">
+    <div class="logo-area">
+      <div class="logo-mark"><span>X</span></div>
+      <h1 class="brand-name" id="brandName">Orange X Traders</h1>
+      <p class="brand-tagline" id="brandTagline">10가지 투자 계명 기반 AI 종목 추천</p>
+    </div>
+
+    <div class="search-container fade-in">
+      <p class="question-label" id="questionLabel"></p>
+      <p class="question-sublabel" id="questionSub"></p>
+      <div class="options-grid" id="optionsContainer"></div>
+    </div>
+
+    <div class="question-nav">
+      <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>이전</button>
+      <div class="progress-dots" id="progressDots"></div>
+      <button class="nav-btn" id="nextBtn" onclick="nextQuestion()" disabled>다음</button>
+    </div>
+
+    <button class="lang-toggle" id="langToggleLanding" style="position:fixed;top:20px;right:20px">EN</button>
+  </section>
+
+  <!-- ========== LOADING ========== -->
+  <section id="loading">
+    <div class="loading-spinner"></div>
+    <p class="loading-text" id="loadingText">분석 중입니다...</p>
+    <p class="loading-subtext" id="loadingSubtext">10가지 투자 계명에 따라 종목을 분석하고 있습니다</p>
+  </section>
+
+  <!-- ========== RESULTS ========== -->
+  <section id="results">
+    <header class="results-header">
+      <div class="container">
+        <div class="header-inner">
+          <div class="header-logo">
+            <div class="header-logo-mark"><span>X</span></div>
+            <span class="header-brand" id="headerBrand">Orange X Traders</span>
+          </div>
+          <div class="header-actions">
+            <button class="lang-toggle" id="langToggleResults" onclick="toggleLang()">EN</button>
+            <button class="restart-btn" id="restartBtn" onclick="restart()">다시 분석하기</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Market Summary -->
+      <div class="market-summary fade-in">
+        <h2 id="summaryTitle">분석 결과</h2>
+        <p id="summaryText"></p>
+      </div>
+
+      <!-- Recommendations -->
+      <div style="margin-top:var(--sp-8)">
+        <h3 class="section-title">
+          <span id="recTitle">추천 종목</span>
+          <span class="count" id="recCount">10</span>
+        </h3>
+        <div class="stock-grid" id="stockGrid"></div>
+      </div>
+
+      <!-- News -->
+      <div>
+        <h3 class="section-title" id="newsTitle">시장 뉴스</h3>
+        <div class="news-grid" id="newsGrid"></div>
+      </div>
+
+      <!-- Disclaimer -->
+      <div class="disclaimer">
+        <p><strong id="disclaimerTitle">투자 유의사항</strong></p>
+        <p id="disclaimerText"></p>
+      </div>
+    </main>
+  </section>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

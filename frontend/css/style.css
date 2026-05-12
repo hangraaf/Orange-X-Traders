@@ -170,7 +170,7 @@ h1, h2, h3, h4 {
 }
 
 .brand-orange {
-  color: var(--accent);
+  color: var(--orange-primary);
 }
 
 .brand-tagline {

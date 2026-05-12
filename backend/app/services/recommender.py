@@ -1,8 +1,15 @@
 """Orangic X — Advanced stock recommendation engine.
 
 A sophisticated analysis engine built on the 10 Commandments of stock analysis,
-with strong sector affinity, multi-dimensional scoring, investment-profile-aware
-weighting, and data-driven recommendation generation.
+with multi-dimensional scoring, investment-profile-aware weighting, and
+data-driven recommendation generation.
+
+Architecture (v2 — strict sector filtering):
+  The analysis router pre-filters stocks by user-selected sectors BEFORE
+  calling this engine.  Every stock passed to analyze_and_recommend() already
+  belongs to a sector the user chose.  The engine scores and ranks purely on
+  fundamental merit — no sector bonus/penalty or mixing logic is needed.
+  Reference data structure: KIS Open API (한국투자증권) KRX sector taxonomy.
 """
 
 import logging
@@ -12,16 +19,6 @@ from datetime import datetime
 from app.models import AnalysisResponse, StockScore, UserAnswers
 
 logger = logging.getLogger(__name__)
-
-# ---------------------------------------------------------------------------
-# Sector affinity — the single biggest fix.  User-selected sectors must
-# dominate the results.  We guarantee at least 60 % of the top-10 come from
-# the user's chosen sectors (when enough stocks exist).
-# ---------------------------------------------------------------------------
-
-SECTOR_AFFINITY_BONUS = 18.0        # flat bonus added to total score
-NON_SECTOR_PENALTY_FACTOR = 0.82    # multiplier applied to non-sector stocks
-MIN_SECTOR_RATIO = 0.6              # at least 60 % of top-10 from user sectors
 
 
 # ---------------------------------------------------------------------------
@@ -944,7 +941,7 @@ def analyze_and_recommend(
 ) -> AnalysisResponse:
     """Run the Orangic X multi-dimensional analysis and return top 10."""
 
-    scored: list[tuple[StockScore, bool]] = []  # (score_obj, is_sector_match)
+    scored: list[StockScore] = []
 
     # Merge all weight dimensions
     combined_weights: dict[str, float] = {}
@@ -956,9 +953,9 @@ def analyze_and_recommend(
         for k, v in src.items():
             combined_weights[k] = combined_weights.get(k, 1.0) * v
 
+    # All stocks in stocks_data already belong to user-selected sectors
+    # (pre-filtered by the router).  Score purely on fundamentals.
     for stock in stocks_data:
-        sector_match = stock.get("category", "") in answers.interest_sectors
-
         scores = {
             "business_model": _score_business_model(stock, answers),
             "financials": _score_financials(stock),
@@ -972,22 +969,14 @@ def analyze_and_recommend(
             "risk_momentum": _score_risk_momentum(stock, answers),
         }
 
-        # Apply combined weights
         for key in scores:
             scores[key] *= combined_weights.get(key, 1.0)
             scores[key] = min(scores[key], 100)
 
         total = sum(scores.values()) / len(scores)
-
-        # Sector affinity — the key differentiator
-        if sector_match:
-            total += SECTOR_AFFINITY_BONUS
-        else:
-            total *= NON_SECTOR_PENALTY_FACTOR
-
         total = min(max(total, 0), 100)
 
-        reason_ko, reason_en = _generate_reason(stock, scores, answers, sector_match)
+        reason_ko, reason_en = _generate_reason(stock, scores, answers, True)
         risks_ko, risks_en = _generate_risks(stock, answers)
         catalysts_ko, catalysts_en = _generate_catalysts(stock)
 
@@ -1016,43 +1005,11 @@ def analyze_and_recommend(
             growth_catalysts_en=catalysts_en,
             price_history=stock.get("price_history", []),
         )
-        scored.append((stock_score, sector_match))
+        scored.append(stock_score)
 
-    # --- Sector-guaranteed ranking ---
-    # Sort all by score
-    scored.sort(key=lambda x: x[0].score, reverse=True)
-
-    sector_stocks = [(s, m) for s, m in scored if m]
-    other_stocks = [(s, m) for s, m in scored if not m]
-
-    # Build final top-10 with sector guarantee
-    min_sector_count = min(
-        int(10 * MIN_SECTOR_RATIO),
-        len(sector_stocks),
-    )
-    remaining_slots = 10 - min_sector_count
-
-    top_10_items: list[StockScore] = []
-
-    # Fill sector slots first
-    for s, _ in sector_stocks[:min_sector_count]:
-        top_10_items.append(s)
-
-    # Remaining slots: merge remaining sector + non-sector, pick best
-    leftover = (
-        [(s, m) for s, m in sector_stocks[min_sector_count:]]
-        + other_stocks
-    )
-    leftover.sort(key=lambda x: x[0].score, reverse=True)
-
-    for s, _ in leftover:
-        if len(top_10_items) >= 10:
-            break
-        if s not in top_10_items:
-            top_10_items.append(s)
-
-    # Final sort by score
-    top_10_items.sort(key=lambda x: x.score, reverse=True)
+    # Rank by score — all stocks are from user-selected sectors
+    scored.sort(key=lambda x: x.score, reverse=True)
+    top_10_items = scored[:10]
 
     now = datetime.now()
 

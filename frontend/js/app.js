@@ -306,6 +306,65 @@ function renderResults() {
     lang === 'ko' ? r.disclaimer : r.disclaimer_en;
 }
 
+/* ---------- Upside/Downside Factor Rendering ---------- */
+function _renderFactorSection(stock, lang) {
+  if (!stock.upside_factors || !stock.downside_factors) return '';
+
+  const upsideScore = stock.upside_score || 0;
+  const downsideScore = stock.downside_score || 0;
+
+  function renderFactorBar(factor) {
+    const label = lang === 'ko' ? factor.label_ko : factor.label_en;
+    const detail = lang === 'ko' ? factor.detail_ko : factor.detail_en;
+    const activeClass = factor.active ? 'factor-active' : 'factor-inactive';
+    return `
+      <div class="factor-item ${activeClass}" title="${detail}">
+        <div class="factor-header">
+          <span class="factor-label">${label}</span>
+          <span class="factor-score">${factor.score}</span>
+        </div>
+        <div class="factor-bar-bg">
+          <div class="factor-bar-fill" style="width: ${factor.score}%"></div>
+        </div>
+        <div class="factor-detail">${detail}</div>
+      </div>`;
+  }
+
+  const upsideHTML = stock.upside_factors.map(renderFactorBar).join('');
+  const downsideHTML = stock.downside_factors.map(renderFactorBar).join('');
+
+  const upsideCls = upsideScore >= 60 ? 'gauge-high' : upsideScore >= 40 ? 'gauge-mid' : 'gauge-low';
+  const downsideCls = downsideScore >= 60 ? 'gauge-high' : downsideScore >= 40 ? 'gauge-mid' : 'gauge-low';
+
+  return `
+    <div class="factor-analysis-section">
+      <div class="factor-summary">
+        <div class="factor-gauge upside">
+          <div class="gauge-label">${t('upsideScore')}</div>
+          <div class="gauge-circle ${upsideCls}">
+            <span class="gauge-value">${upsideScore}</span>
+          </div>
+        </div>
+        <div class="factor-gauge downside">
+          <div class="gauge-label">${t('downsideScore')}</div>
+          <div class="gauge-circle ${downsideCls}">
+            <span class="gauge-value">${downsideScore}</span>
+          </div>
+        </div>
+      </div>
+      <div class="factor-columns">
+        <div class="factor-column upside-col">
+          <h4 class="factor-col-title">${t('upsideTitle')}</h4>
+          ${upsideHTML}
+        </div>
+        <div class="factor-column downside-col">
+          <h4 class="factor-col-title">${t('downsideTitle')}</h4>
+          ${downsideHTML}
+        </div>
+      </div>
+    </div>`;
+}
+
 function createStockCard(stock, index) {
   const lang = getLang();
   const card = document.createElement('div');
@@ -391,6 +450,7 @@ function createStockCard(stock, index) {
       <div class="tags-row">
         ${catalysts.map(c => `<span class="tag catalyst">${c}</span>`).join('')}
       </div>
+      ${_renderFactorSection(stock, lang)}
       <div class="chart-container">
         <canvas id="${canvasId}"></canvas>
       </div>

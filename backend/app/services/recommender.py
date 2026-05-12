@@ -892,6 +892,517 @@ def _generate_catalysts(stock: dict) -> tuple[list[str], list[str]]:
 
 
 # ---------------------------------------------------------------------------
+# Upside/Downside Factor Analysis — Orangic X v3
+# ---------------------------------------------------------------------------
+# 10 Upside Factors + 10 Downside Factors, each scored 0~100.
+# Factors are evaluated using available financial data (yfinance) and
+# sector/market context.  Each factor returns a dict with:
+#   key, score (0-100), active (bool), label_ko, label_en, detail_ko, detail_en
+# ---------------------------------------------------------------------------
+
+def _evaluate_upside_factors(
+    stock: dict, answers: UserAnswers, all_stocks: list[dict]
+) -> list[dict]:
+    """Evaluate 10 upside factors for a stock."""
+    factors = []
+
+    # ── 1. 실적 개선 (Earnings Surprise) ──
+    margin = _n(stock, "operating_margin")
+    roe = _n(stock, "roe")
+    score = 0
+    detail_ko, detail_en = "", ""
+    if margin > 20 and roe > 15:
+        score = 85
+        detail_ko = f"영업이익률 {margin:.1f}%, ROE {roe:.1f}% — 컨센서스 상회 가능성 높음"
+        detail_en = f"OP margin {margin:.1f}%, ROE {roe:.1f}% — likely beats consensus"
+    elif margin > 10 and roe > 10:
+        score = 65
+        detail_ko = f"영업이익률 {margin:.1f}%, ROE {roe:.1f}% — 양호한 실적 체력"
+        detail_en = f"OP margin {margin:.1f}%, ROE {roe:.1f}% — solid earnings"
+    elif margin > 5:
+        score = 40
+        detail_ko = f"영업이익률 {margin:.1f}% — 보통 수준"
+        detail_en = f"OP margin {margin:.1f}% — average level"
+    else:
+        score = 15
+        detail_ko = "수익성 개선 여지 제한적"
+        detail_en = "Limited room for earnings improvement"
+    factors.append({
+        "key": "earnings_surprise", "score": score, "active": score >= 50,
+        "label_ko": "실적 개선", "label_en": "Earnings Surprise",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 2. 신규 수주 및 계약 체결 ──
+    mc = stock.get("market_cap", "")
+    cap_big = "조" in mc
+    change = _n(stock, "change_percent")
+    score = 0
+    if cap_big and change > 2:
+        score = 70
+        detail_ko = "대형주 + 최근 상승세 — 대규모 수주 기대감 반영"
+        detail_en = "Large-cap + recent gains — reflects large contract expectations"
+    elif cap_big:
+        score = 50
+        detail_ko = "대형주 안정적 매출 파이프라인 보유"
+        detail_en = "Large-cap with stable revenue pipeline"
+    else:
+        score = 30
+        detail_ko = "중소형주 — 수주 모멘텀 모니터링 필요"
+        detail_en = "Small/mid-cap — monitor order momentum"
+    factors.append({
+        "key": "new_contracts", "score": score, "active": score >= 50,
+        "label_ko": "신규 수주/계약", "label_en": "New Contracts",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 3. 신사업 진출 및 기술 혁신 ──
+    category = stock.get("category", "")
+    growth_sectors = {"tech", "bio", "energy", "auto"}
+    score = 0
+    if category in growth_sectors and margin > 10:
+        score = 80
+        detail_ko = f"유망 산업({category}) + 높은 수익성 — 기술 혁신 선도 가능"
+        detail_en = f"Growth sector ({category}) + high margins — innovation leader"
+    elif category in growth_sectors:
+        score = 60
+        detail_ko = f"유망 산업({category}) — 신기술/신사업 전환 기대"
+        detail_en = f"Growth sector ({category}) — new tech/business pivot expected"
+    else:
+        score = 35
+        detail_ko = "전통 산업 — 점진적 혁신 가능"
+        detail_en = "Traditional sector — gradual innovation possible"
+    factors.append({
+        "key": "innovation", "score": score, "active": score >= 50,
+        "label_ko": "기술 혁신/신사업", "label_en": "Innovation",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 4. 정부 정책 수혜 ──
+    policy_sectors = {"bio": 75, "energy": 80, "auto": 70, "tech": 65}
+    score = policy_sectors.get(category, 30)
+    if score >= 65:
+        detail_ko = f"정부 전략 산업 지정 섹터 — 정책적 수혜 기대"
+        detail_en = f"Government strategic sector — policy benefit expected"
+    else:
+        detail_ko = "직접적 정책 수혜 제한적"
+        detail_en = "Limited direct policy benefits"
+    factors.append({
+        "key": "government_policy", "score": score, "active": score >= 50,
+        "label_ko": "정부 정책 수혜", "label_en": "Gov. Policy Benefit",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 5. M&A 및 지분 투자 ──
+    pbr = _n(stock, "pbr")
+    score = 0
+    if pbr > 0 and pbr < 1.0:
+        score = 75
+        detail_ko = f"PBR {pbr:.2f}배 — 저평가로 M&A 타깃 가능성"
+        detail_en = f"PBR {pbr:.2f}x — undervalued, potential M&A target"
+    elif pbr > 0 and pbr < 2.0:
+        score = 50
+        detail_ko = f"PBR {pbr:.2f}배 — 적정 수준의 기업 가치"
+        detail_en = f"PBR {pbr:.2f}x — fair enterprise value"
+    else:
+        score = 25
+        detail_ko = "M&A 관련 모멘텀 제한적"
+        detail_en = "Limited M&A momentum"
+    factors.append({
+        "key": "ma_investment", "score": score, "active": score >= 50,
+        "label_ko": "M&A/지분투자", "label_en": "M&A / Investment",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 6. 주주 환원 정책 확대 ──
+    div = _n(stock, "dividend_yield")
+    score = 0
+    if div > 4:
+        score = 90
+        detail_ko = f"배당수익률 {div:.1f}% — 적극적 주주환원"
+        detail_en = f"Dividend yield {div:.1f}% — strong shareholder return"
+    elif div > 2:
+        score = 70
+        detail_ko = f"배당수익률 {div:.1f}% — 양호한 배당 정책"
+        detail_en = f"Dividend yield {div:.1f}% — good dividend policy"
+    elif div > 0.5:
+        score = 45
+        detail_ko = f"배당수익률 {div:.1f}% — 보통 수준"
+        detail_en = f"Dividend yield {div:.1f}% — moderate level"
+    else:
+        score = 15
+        detail_ko = "배당 미지급 또는 극소 — 주주환원 미흡"
+        detail_en = "No/minimal dividends — weak shareholder return"
+    factors.append({
+        "key": "shareholder_return", "score": score, "active": score >= 50,
+        "label_ko": "주주환원 정책", "label_en": "Shareholder Return",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 7. 수급 개선 (외국인/기관 매수) ──
+    # Proxy: positive momentum + large cap = institutional interest
+    score = 0
+    if change > 3 and cap_big:
+        score = 80
+        detail_ko = f"대형주 +{change:.1f}% 상승 — 기관/외국인 매수세 추정"
+        detail_en = f"Large-cap +{change:.1f}% — institutional buying likely"
+    elif change > 1:
+        score = 55
+        detail_ko = f"+{change:.1f}% 상승 — 수급 양호"
+        detail_en = f"+{change:.1f}% gain — favorable supply-demand"
+    elif change > -2:
+        score = 35
+        detail_ko = "수급 중립"
+        detail_en = "Neutral supply-demand"
+    else:
+        score = 15
+        detail_ko = f"{change:.1f}% 하락 — 수급 이탈 우려"
+        detail_en = f"{change:.1f}% decline — outflow concern"
+    factors.append({
+        "key": "supply_demand", "score": score, "active": score >= 50,
+        "label_ko": "수급 개선", "label_en": "Institutional Buying",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 8. 환율 효과 (수출 기업) ──
+    export_sectors = {"tech", "auto", "manufacturing"}
+    score = 0
+    if category in export_sectors and cap_big:
+        score = 70
+        detail_ko = "수출 주도형 대기업 — 원화 약세 시 환차익 기대"
+        detail_en = "Export-driven large-cap — benefits from weak KRW"
+    elif category in export_sectors:
+        score = 50
+        detail_ko = "수출 관련 섹터 — 환율 효과 부분적 수혜"
+        detail_en = "Export-related sector — partial FX benefit"
+    else:
+        score = 25
+        detail_ko = "내수 중심 — 환율 효과 제한적"
+        detail_en = "Domestic-focused — limited FX impact"
+    factors.append({
+        "key": "fx_effect", "score": score, "active": score >= 50,
+        "label_ko": "환율 효과", "label_en": "FX Effect",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 9. 업황 회복 (Cycle Turnaround) ──
+    cycle_sectors = {"tech", "energy", "manufacturing"}
+    closes = _price_history_closes(stock)
+    score = 0
+    if category in cycle_sectors and len(closes) >= 30:
+        recent_avg = statistics.mean(closes[-10:])
+        older_avg = statistics.mean(closes[:10])
+        if recent_avg > older_avg * 1.05:
+            score = 75
+            detail_ko = "업황 회복 신호 — 최근 가격 상승 추세 확인"
+            detail_en = "Cycle recovery signal — recent upward price trend"
+        elif recent_avg > older_avg * 0.98:
+            score = 50
+            detail_ko = "업황 바닥 통과 가능성"
+            detail_en = "Possible cycle bottom"
+        else:
+            score = 25
+            detail_ko = "업황 부진 지속"
+            detail_en = "Sector downcycle continues"
+    elif category in cycle_sectors:
+        score = 40
+        detail_ko = "사이클 산업 — 회복 시점 모니터링 필요"
+        detail_en = "Cyclical sector — monitor recovery timing"
+    else:
+        score = 30
+        detail_ko = "비사이클 산업"
+        detail_en = "Non-cyclical sector"
+    factors.append({
+        "key": "cycle_turnaround", "score": score, "active": score >= 50,
+        "label_ko": "업황 회복", "label_en": "Cycle Recovery",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 10. 차트 및 기술적 돌파 ──
+    score = 0
+    if len(closes) >= 20:
+        current = closes[-1]
+        ma20 = statistics.mean(closes[-20:])
+        high_20 = max(closes[-20:])
+        if current > ma20 * 1.03 and change > 0:
+            score = 80
+            detail_ko = f"20일 이평선 상회 + 상승 모멘텀 — 기술적 돌파"
+            detail_en = f"Above 20-day MA + positive momentum — technical breakout"
+        elif current > ma20:
+            score = 55
+            detail_ko = "20일 이평선 상회 — 기술적 지지"
+            detail_en = "Above 20-day MA — technical support"
+        elif current > ma20 * 0.95:
+            score = 35
+            detail_ko = "이평선 부근 — 방향성 탐색 중"
+            detail_en = "Near moving average — seeking direction"
+        else:
+            score = 15
+            detail_ko = "이평선 하회 — 기술적 약세"
+            detail_en = "Below moving average — technically weak"
+    else:
+        score = 30
+        detail_ko = "가격 데이터 부족 — 기술적 분석 제한"
+        detail_en = "Insufficient price data for technical analysis"
+    factors.append({
+        "key": "technical_breakout", "score": score, "active": score >= 50,
+        "label_ko": "기술적 돌파", "label_en": "Technical Breakout",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    return factors
+
+
+def _evaluate_downside_factors(
+    stock: dict, answers: UserAnswers, all_stocks: list[dict]
+) -> list[dict]:
+    """Evaluate 10 downside factors for a stock."""
+    factors = []
+
+    # ── 1. 실적 악화 (Earnings Shock) ──
+    margin = _n(stock, "operating_margin")
+    roe = _n(stock, "roe")
+    score = 0
+    if margin < 0:
+        score = 85
+        detail_ko = f"영업이익률 {margin:.1f}% — 영업 적자 상태"
+        detail_en = f"OP margin {margin:.1f}% — operating loss"
+    elif margin < 5 and roe < 5:
+        score = 65
+        detail_ko = f"영업이익률 {margin:.1f}%, ROE {roe:.1f}% — 실적 저하 위험"
+        detail_en = f"OP margin {margin:.1f}%, ROE {roe:.1f}% — earnings deterioration risk"
+    elif margin < 10:
+        score = 35
+        detail_ko = f"영업이익률 {margin:.1f}% — 보통 수준, 큰 우려 없음"
+        detail_en = f"OP margin {margin:.1f}% — average, no major concern"
+    else:
+        score = 10
+        detail_ko = "높은 수익성 유지 — 실적 쇼크 가능성 낮음"
+        detail_en = "High profitability maintained — low earnings shock risk"
+    factors.append({
+        "key": "earnings_shock", "score": score, "active": score >= 50,
+        "label_ko": "실적 악화", "label_en": "Earnings Shock",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 2. 자금 조달 부담 (유상증자/CB/BW) ──
+    # Proxy: high debt + low cash flow = potential dilution risk
+    debt = _n(stock, "debt_ratio")
+    score = 0
+    if debt > 200:
+        score = 80
+        detail_ko = f"부채비율 {debt:.0f}% — 유상증자/CB 발행 가능성 높음"
+        detail_en = f"Debt ratio {debt:.0f}% — high dilution risk"
+    elif debt > 120:
+        score = 55
+        detail_ko = f"부채비율 {debt:.0f}% — 자금조달 부담 존재"
+        detail_en = f"Debt ratio {debt:.0f}% — financing burden exists"
+    elif debt > 60:
+        score = 30
+        detail_ko = f"부채비율 {debt:.0f}% — 적정 수준"
+        detail_en = f"Debt ratio {debt:.0f}% — manageable level"
+    else:
+        score = 10
+        detail_ko = "건전한 재무구조 — 자금조달 위험 낮음"
+        detail_en = "Healthy balance sheet — low financing risk"
+    factors.append({
+        "key": "dilution_risk", "score": score, "active": score >= 50,
+        "label_ko": "자금조달 부담", "label_en": "Dilution Risk",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 3. 경영진 리스크 (Governance Risk) ──
+    # Proxy from governance score components
+    mc = stock.get("market_cap", "")
+    cap_big = "조" in mc
+    score = 0
+    if not cap_big and debt > 100:
+        score = 60
+        detail_ko = "중소형주 + 높은 부채 — 지배구조 리스크 주의"
+        detail_en = "Small-cap + high debt — governance risk concern"
+    elif not cap_big:
+        score = 40
+        detail_ko = "중소형주 — 지배구조 모니터링 필요"
+        detail_en = "Small-cap — monitor governance"
+    else:
+        score = 15
+        detail_ko = "대형주 — 상대적으로 투명한 지배구조"
+        detail_en = "Large-cap — relatively transparent governance"
+    factors.append({
+        "key": "governance_risk", "score": score, "active": score >= 50,
+        "label_ko": "경영진 리스크", "label_en": "Governance Risk",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 4. 규제 및 법적 리스크 ──
+    regulated_sectors = {"bio": 70, "finance": 65, "energy": 55}
+    score = regulated_sectors.get(stock.get("category", ""), 25)
+    if score >= 55:
+        detail_ko = "규제 산업 — 정책 변동에 따른 리스크 존재"
+        detail_en = "Regulated sector — policy change risk exists"
+    else:
+        detail_ko = "규제 리스크 상대적으로 낮음"
+        detail_en = "Relatively low regulatory risk"
+    factors.append({
+        "key": "regulatory_risk", "score": score, "active": score >= 50,
+        "label_ko": "규제/법적 리스크", "label_en": "Regulatory Risk",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 5. 재무 건전성 악화 ──
+    score = 0
+    if debt > 200 and margin < 5:
+        score = 85
+        detail_ko = f"부채비율 {debt:.0f}% + 저수익 — 재무 위기 우려"
+        detail_en = f"Debt {debt:.0f}% + low profit — financial distress risk"
+    elif debt > 150:
+        score = 60
+        detail_ko = f"부채비율 {debt:.0f}% — 재무 건전성 악화 우려"
+        detail_en = f"Debt ratio {debt:.0f}% — financial health deterioration"
+    elif debt > 80:
+        score = 35
+        detail_ko = f"부채비율 {debt:.0f}% — 보통 수준"
+        detail_en = f"Debt ratio {debt:.0f}% — average level"
+    else:
+        score = 10
+        detail_ko = "안정적 재무구조"
+        detail_en = "Stable financial structure"
+    factors.append({
+        "key": "financial_deterioration", "score": score, "active": score >= 50,
+        "label_ko": "재무 건전성 악화", "label_en": "Financial Deterioration",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 6. 시장 점유율 하락 및 경쟁 심화 ──
+    # Proxy: stocks in the same sector with higher margins indicate competition
+    category = stock.get("category", "")
+    same_sector = [s for s in all_stocks if s.get("category") == category]
+    avg_margin = statistics.mean([_n(s, "operating_margin") for s in same_sector]) if same_sector else 0
+    score = 0
+    if margin < avg_margin * 0.6 and avg_margin > 0:
+        score = 70
+        detail_ko = f"섹터 평균 대비 이익률 낮음 — 경쟁 열위 가능성"
+        detail_en = f"Below sector avg margin — competitive disadvantage"
+    elif margin < avg_margin * 0.85 and avg_margin > 0:
+        score = 45
+        detail_ko = "섹터 평균 수준 — 경쟁 심화 모니터링"
+        detail_en = "Near sector average — monitor competitive dynamics"
+    else:
+        score = 20
+        detail_ko = "경쟁력 양호 — 시장 점유율 유지 가능"
+        detail_en = "Good competitiveness — market share likely maintained"
+    factors.append({
+        "key": "competition_risk", "score": score, "active": score >= 50,
+        "label_ko": "경쟁 심화", "label_en": "Competition Risk",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 7. 원가 상승 및 비용 부담 ──
+    score = 0
+    if margin > 0 and margin < 8:
+        score = 65
+        detail_ko = f"영업이익률 {margin:.1f}% — 원가 상승 시 수익 악화 취약"
+        detail_en = f"OP margin {margin:.1f}% — vulnerable to cost increases"
+    elif margin >= 8 and margin < 15:
+        score = 35
+        detail_ko = f"영업이익률 {margin:.1f}% — 원가 부담 감내 가능"
+        detail_en = f"OP margin {margin:.1f}% — can absorb cost pressure"
+    elif margin >= 15:
+        score = 15
+        detail_ko = f"영업이익률 {margin:.1f}% — 높은 가격 결정력으로 원가 전가 가능"
+        detail_en = f"OP margin {margin:.1f}% — pricing power absorbs costs"
+    else:
+        score = 75
+        detail_ko = "영업 적자 — 비용 구조 개선 시급"
+        detail_en = "Operating loss — urgent cost restructuring needed"
+    factors.append({
+        "key": "cost_pressure", "score": score, "active": score >= 50,
+        "label_ko": "원가/비용 부담", "label_en": "Cost Pressure",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 8. 대주주 및 내부자 매도 ──
+    # Proxy: rapid recent decline + small cap
+    change = _n(stock, "change_percent")
+    score = 0
+    if change < -5 and not cap_big:
+        score = 70
+        detail_ko = f"중소형주 {change:.1f}% 급락 — 내부자 매도 가능성"
+        detail_en = f"Small-cap {change:.1f}% drop — possible insider selling"
+    elif change < -3:
+        score = 50
+        detail_ko = f"{change:.1f}% 하락 — 매도 압력 존재"
+        detail_en = f"{change:.1f}% decline — selling pressure exists"
+    elif change < 0:
+        score = 25
+        detail_ko = "소폭 하락 — 일반적 시장 변동 범위"
+        detail_en = "Minor decline — within normal market range"
+    else:
+        score = 10
+        detail_ko = "상승 중 — 내부자 매도 신호 없음"
+        detail_en = "Rising — no insider selling signal"
+    factors.append({
+        "key": "insider_selling", "score": score, "active": score >= 50,
+        "label_ko": "내부자 매도", "label_en": "Insider Selling",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 9. 매크로 환경 악화 (금리/환율) ──
+    # Sector sensitivity to macro
+    macro_sensitive = {"finance": 75, "auto": 60, "manufacturing": 55}
+    score = macro_sensitive.get(category, 30)
+    if score >= 55:
+        detail_ko = "금리/환율 변동에 민감한 섹터 — 거시경제 리스크 존재"
+        detail_en = "Macro-sensitive sector — interest rate/FX risk"
+    else:
+        detail_ko = "거시경제 변동에 상대적으로 둔감"
+        detail_en = "Relatively insensitive to macro changes"
+    factors.append({
+        "key": "macro_risk", "score": score, "active": score >= 50,
+        "label_ko": "매크로 리스크", "label_en": "Macro Risk",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    # ── 10. 공매도 및 수급 이탈 ──
+    closes = _price_history_closes(stock)
+    score = 0
+    if len(closes) >= 20:
+        recent_avg = statistics.mean(closes[-5:])
+        ma20 = statistics.mean(closes[-20:])
+        if recent_avg < ma20 * 0.95 and change < -2:
+            score = 75
+            detail_ko = "이평선 하회 + 하락세 — 공매도/수급 이탈 우려"
+            detail_en = "Below MA + declining — short selling/outflow concern"
+        elif recent_avg < ma20:
+            score = 45
+            detail_ko = "이평선 하회 — 수급 약화 가능성"
+            detail_en = "Below MA — possible demand weakening"
+        else:
+            score = 15
+            detail_ko = "이평선 상회 — 수급 양호"
+            detail_en = "Above MA — demand healthy"
+    else:
+        score = 30
+        detail_ko = "데이터 부족 — 수급 분석 제한"
+        detail_en = "Insufficient data for flow analysis"
+    factors.append({
+        "key": "short_selling", "score": score, "active": score >= 50,
+        "label_ko": "공매도/수급 이탈", "label_en": "Short Selling Risk",
+        "detail_ko": detail_ko, "detail_en": detail_en,
+    })
+
+    return factors
+
+
+def _compute_factor_summary(factors: list[dict]) -> float:
+    """Compute weighted average score from a list of factors."""
+    if not factors:
+        return 0.0
+    total = sum(f["score"] for f in factors)
+    return round(total / len(factors), 1)
+
+
+# ---------------------------------------------------------------------------
 # Investment profile–aware weight system
 # ---------------------------------------------------------------------------
 
@@ -980,6 +1491,12 @@ def analyze_and_recommend(
         risks_ko, risks_en = _generate_risks(stock, answers)
         catalysts_ko, catalysts_en = _generate_catalysts(stock)
 
+        # Orangic X v3 — Upside/Downside Factor Analysis
+        upside = _evaluate_upside_factors(stock, answers, stocks_data)
+        downside = _evaluate_downside_factors(stock, answers, stocks_data)
+        upside_total = _compute_factor_summary(upside)
+        downside_total = _compute_factor_summary(downside)
+
         stock_score = StockScore(
             ticker=stock["ticker"],
             name=stock["name"],
@@ -1003,6 +1520,10 @@ def analyze_and_recommend(
             risk_factors_en=risks_en,
             growth_catalysts=catalysts_ko,
             growth_catalysts_en=catalysts_en,
+            upside_factors=upside,
+            downside_factors=downside,
+            upside_score=upside_total,
+            downside_score=downside_total,
             price_history=stock.get("price_history", []),
         )
         scored.append(stock_score)

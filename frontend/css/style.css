@@ -809,6 +809,168 @@ h1, h2, h3, h4 {
   color: var(--positive);
 }
 
+/* ---------- Upside/Downside Factor Analysis ---------- */
+.factor-analysis-section {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border-light);
+}
+
+.factor-summary {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-8);
+  margin-bottom: var(--sp-5);
+}
+
+.factor-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.gauge-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.gauge-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid;
+  transition: all 0.3s;
+}
+
+.gauge-circle.gauge-high {
+  border-color: var(--positive);
+  background: #f0f7f3;
+}
+
+.gauge-circle.gauge-mid {
+  border-color: var(--orange-primary);
+  background: var(--orange-subtle);
+}
+
+.gauge-circle.gauge-low {
+  border-color: var(--text-muted);
+  background: #f5f5f5;
+}
+
+.downside .gauge-circle.gauge-high {
+  border-color: var(--negative);
+  background: #fdf2f0;
+}
+
+.downside .gauge-circle.gauge-mid {
+  border-color: var(--orange-primary);
+  background: var(--orange-subtle);
+}
+
+.gauge-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.factor-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+}
+
+.factor-col-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.upside-col .factor-col-title {
+  color: var(--positive);
+}
+
+.downside-col .factor-col-title {
+  color: var(--negative);
+}
+
+.factor-item {
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-2);
+  border-radius: var(--radius-sm);
+  transition: background 0.2s;
+}
+
+.factor-item.factor-active {
+  background: rgba(74, 140, 111, 0.04);
+}
+
+.downside-col .factor-item.factor-active {
+  background: rgba(196, 97, 78, 0.04);
+}
+
+.factor-item.factor-inactive {
+  opacity: 0.6;
+}
+
+.factor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.factor-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.factor-score {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  min-width: 24px;
+  text-align: right;
+}
+
+.factor-bar-bg {
+  height: 4px;
+  background: var(--border-light);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.upside-col .factor-bar-fill {
+  height: 100%;
+  background: var(--positive);
+  border-radius: 2px;
+  transition: width 0.6s ease-out;
+}
+
+.downside-col .factor-bar-fill {
+  height: 100%;
+  background: var(--negative);
+  border-radius: 2px;
+  transition: width 0.6s ease-out;
+}
+
+.factor-detail {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 /* Chart */
 .chart-container {
   margin-top: var(--sp-4);
@@ -928,6 +1090,23 @@ h1, h2, h3, h4 {
 
   .breakdown-grid {
     grid-template-columns: 1fr;
+  }
+
+  .factor-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .factor-summary {
+    gap: var(--sp-5);
+  }
+
+  .gauge-circle {
+    width: 60px;
+    height: 60px;
+  }
+
+  .gauge-value {
+    font-size: 1rem;
   }
 }
 

@@ -46,6 +46,16 @@ class StockScore(BaseModel):
     risk_factors_en: list[str] = Field(default_factory=list)
     growth_catalysts: list[str] = Field(default_factory=list)
     growth_catalysts_en: list[str] = Field(default_factory=list)
+    upside_factors: list[dict] = Field(
+        default_factory=list,
+        description="상승 요인 분석 — 각 요인별 점수 및 설명",
+    )
+    downside_factors: list[dict] = Field(
+        default_factory=list,
+        description="하락 요인 분석 — 각 요인별 점수 및 설명",
+    )
+    upside_score: float = Field(default=0.0, description="상승 요인 종합 점수 (0~100)")
+    downside_score: float = Field(default=0.0, description="하락 요인 종합 점수 (0~100)")
     price_history: list[dict] = Field(default_factory=list)
 
 

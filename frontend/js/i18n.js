@@ -4,7 +4,7 @@
 
 const I18N = {
   ko: {
-    brandName: 'Orange X Traders',
+    brandName: '<span class="brand-orange">Orange</span> X Traders',
     tagline: '10가지 투자 계명 기반 AI 종목 추천',
     loading: '분석 중입니다...',
     loadingDetail: '10가지 투자 계명에 따라 종목을 분석하고 있습니다',
@@ -46,7 +46,7 @@ const I18N = {
     },
   },
   en: {
-    brandName: 'Orange X Traders',
+    brandName: '<span class="brand-orange">Orange</span> X Traders',
     tagline: 'AI Stock Picks Based on 10 Investment Commandments',
     loading: 'Analyzing...',
     loadingDetail: 'Evaluating stocks using the 10 Investment Commandments',

@@ -169,6 +169,10 @@ h1, h2, h3, h4 {
   margin-bottom: var(--sp-2);
 }
 
+.brand-orange {
+  color: var(--accent);
+}
+
 .brand-tagline {
   font-size: 0.9375rem;
   color: var(--text-muted);

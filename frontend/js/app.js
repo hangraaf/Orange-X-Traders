@@ -274,7 +274,7 @@ function renderResults() {
   const r = analysisResult;
 
   // Header
-  document.getElementById('headerBrand').textContent = t('brandName');
+  document.getElementById('headerBrand').innerHTML = t('brandName');
   document.getElementById('langToggleResults').textContent = t('langBtn');
   document.getElementById('restartBtn').textContent = t('restart');
 
@@ -455,7 +455,7 @@ function toggleLang() {
   if (document.getElementById('results').style.display === 'block') {
     renderResults();
   } else if (document.getElementById('landing').style.display === 'flex') {
-    document.getElementById('brandName').textContent = t('brandName');
+    document.getElementById('brandName').innerHTML = t('brandName');
     document.getElementById('brandTagline').textContent = t('tagline');
     renderQuestion();
   }

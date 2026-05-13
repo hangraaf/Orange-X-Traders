@@ -70,6 +70,22 @@ class AnalysisResponse(BaseModel):
     analysis_date: str
     disclaimer: str
     disclaimer_en: str
+    data_sources: list[str] = Field(
+        default_factory=lambda: ["Yahoo Finance (yfinance)", "KRX 섹터 분류 기준"],
+        description="데이터 출처 목록",
+    )
+    engine_version: str = Field(
+        default="Orangic X v3.0",
+        description="분석 엔진 버전",
+    )
+    methodology: str = Field(
+        default="",
+        description="분석 방법론 요약 (한국어)",
+    )
+    methodology_en: str = Field(
+        default="",
+        description="분석 방법론 요약 (English)",
+    )
 
 
 class QuestionItem(BaseModel):

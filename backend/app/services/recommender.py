@@ -1559,12 +1559,34 @@ def analyze_and_recommend(
         disclaimer=(
             "본 추천은 Orangic X 엔진의 정량 분석에 기반한 참고 자료이며, "
             "투자 판단의 최종 책임은 투자자 본인에게 있습니다. "
-            "과거 실적이 미래 수익을 보장하지 않습니다."
+            "과거 실적이 미래 수익을 보장하지 않습니다. "
+            "특정 증권사나 투자 플랫폼과의 이해 충돌(Conflict of Interest)이 없습니다."
         ),
         disclaimer_en=(
             "These recommendations are based on Orangic X quantitative analysis "
             "and are for reference only. Final investment decisions are the "
             "investor's responsibility. Past performance does not guarantee "
-            "future returns."
+            "future returns. There is no conflict of interest with any brokerage "
+            "or investment platform."
+        ),
+        data_sources=["Yahoo Finance (yfinance)", "KRX 섹터 분류 기준"],
+        engine_version="Orangic X v3.0",
+        methodology=(
+            "Orangic X 엔진은 10가지 투자 계명(비즈니스 모델, 재무 상태, 수익성, "
+            "산업 환경, 밸류에이션, 지배구조, 현금흐름, 성장 동력, 밸류 트렌드, "
+            "리스크/모멘텀)을 기반으로 각 종목을 0~100점으로 평가합니다. "
+            "추가로 10가지 상승 요인과 10가지 하락 요인을 분석하여 "
+            "종목의 돈의 흐름(자금 유입/유출 가능성)을 판단합니다. "
+            "모든 데이터는 Yahoo Finance API에서 실시간으로 수집되며, "
+            "섹터 분류는 한국거래소(KRX) 기준을 따릅니다."
+        ),
+        methodology_en=(
+            "The Orangic X engine scores each stock from 0 to 100 based on "
+            "10 Investment Commandments: Business Model, Financials, Profitability, "
+            "Industry, Valuation, Governance, Cash Flow, Growth, Valuation Trend, "
+            "and Risk/Momentum. It also analyzes 10 Upside Factors and 10 Downside "
+            "Factors to assess money flow potential (inflows vs. outflows). "
+            "All data is sourced in real-time from Yahoo Finance API. "
+            "Sector classifications follow the Korea Exchange (KRX) standard."
         ),
     )

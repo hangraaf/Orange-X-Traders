@@ -1110,6 +1110,91 @@ h1, h2, h3, h4 {
   }
 }
 
+/* ---------- Transparency Bar ---------- */
+.transparency-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  background: rgba(74, 140, 111, 0.06);
+  border: 1px solid rgba(74, 140, 111, 0.15);
+  border-radius: var(--radius);
+  margin-bottom: var(--sp-5);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.transparency-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.transparency-icon {
+  font-size: 0.8125rem;
+}
+
+/* ---------- Data Source Badge ---------- */
+.data-source-badge {
+  margin-top: var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 4px);
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* ---------- Methodology Section ---------- */
+.methodology-section {
+  margin-top: var(--sp-6);
+  margin-bottom: var(--sp-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.methodology-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--sp-4) var(--sp-5);
+  cursor: pointer;
+  background: var(--surface);
+  transition: background 0.2s var(--ease);
+}
+.methodology-header:hover {
+  background: rgba(212, 149, 106, 0.08);
+}
+.methodology-header h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-primary);
+}
+.methodology-toggle-text {
+  font-size: 0.75rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+.methodology-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s var(--ease), padding 0.35s var(--ease);
+  padding: 0 var(--sp-5);
+}
+.methodology-section.open .methodology-body {
+  max-height: 400px;
+  padding: var(--sp-4) var(--sp-5);
+}
+.methodology-section.open .methodology-toggle-text::after {
+  content: '';
+}
+.methodology-body p {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
 /* ---------- Utility ---------- */
 .hidden { display: none !important; }
 .fade-in {

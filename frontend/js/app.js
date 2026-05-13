@@ -283,6 +283,9 @@ function renderResults() {
   document.getElementById('summaryText').textContent =
     lang === 'ko' ? r.market_summary : r.market_summary_en;
 
+  // Data transparency bar
+  renderTransparencyBar(r);
+
   // User profile summary
   renderUserProfile();
 
@@ -304,6 +307,9 @@ function renderResults() {
   document.getElementById('disclaimerTitle').textContent = t('disclaimer');
   document.getElementById('disclaimerText').textContent =
     lang === 'ko' ? r.disclaimer : r.disclaimer_en;
+
+  // Methodology section
+  renderMethodology(r);
 }
 
 /* ---------- Upside/Downside Factor Rendering ---------- */
@@ -398,14 +404,15 @@ function createStockCard(stock, index) {
     });
   }
 
-  // Detail metrics
+  // Detail metrics — show clear message when data unavailable
+  const naLabel = t('dataUnavailable');
   const metrics = [
-    { label: 'PER', value: stock.per ? stock.per.toFixed(1) + 'x' : 'N/A' },
-    { label: 'PBR', value: stock.pbr ? stock.pbr.toFixed(2) + 'x' : 'N/A' },
-    { label: 'ROE', value: stock.roe ? stock.roe.toFixed(1) + '%' : 'N/A' },
-    { label: lang === 'ko' ? '영업이익률' : 'Op. Margin', value: stock.operating_margin ? stock.operating_margin.toFixed(1) + '%' : 'N/A' },
-    { label: lang === 'ko' ? '부채비율' : 'Debt Ratio', value: stock.debt_ratio ? stock.debt_ratio.toFixed(0) + '%' : 'N/A' },
-    { label: lang === 'ko' ? '배당수익률' : 'Div. Yield', value: stock.dividend_yield ? stock.dividend_yield.toFixed(2) + '%' : 'N/A' },
+    { label: 'PER', value: stock.per ? stock.per.toFixed(1) + 'x' : naLabel },
+    { label: 'PBR', value: stock.pbr ? stock.pbr.toFixed(2) + 'x' : naLabel },
+    { label: 'ROE', value: stock.roe ? stock.roe.toFixed(1) + '%' : naLabel },
+    { label: lang === 'ko' ? '영업이익률' : 'Op. Margin', value: stock.operating_margin ? stock.operating_margin.toFixed(1) + '%' : naLabel },
+    { label: lang === 'ko' ? '부채비율' : 'Debt Ratio', value: stock.debt_ratio ? stock.debt_ratio.toFixed(0) + '%' : naLabel },
+    { label: lang === 'ko' ? '배당수익률' : 'Div. Yield', value: stock.dividend_yield ? stock.dividend_yield.toFixed(2) + '%' : naLabel },
   ];
 
   card.innerHTML = `
@@ -454,6 +461,9 @@ function createStockCard(stock, index) {
       <div class="chart-container">
         <canvas id="${canvasId}"></canvas>
       </div>
+      <div class="data-source-badge">
+        ${t('dataSourceLabel')}: Yahoo Finance (yfinance)
+      </div>
     </div>
   `;
 
@@ -492,6 +502,60 @@ async function renderNews() {
   } catch (e) {
     console.error('Failed to load news:', e);
   }
+}
+
+/* ---------- Transparency & Methodology ---------- */
+function renderTransparencyBar(result) {
+  const lang = getLang();
+  let bar = document.getElementById('transparencyBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'transparencyBar';
+    bar.className = 'transparency-bar fade-in';
+    const summary = document.querySelector('.market-summary');
+    if (summary) summary.after(bar);
+  }
+  const sources = (result.data_sources || ['Yahoo Finance (yfinance)']).join(' · ');
+  const version = result.engine_version || 'Orangic X v3.0';
+  bar.innerHTML = `
+    <span class="transparency-item">
+      <span class="transparency-icon">📡</span>
+      ${t('dataSourceLabel')}: ${sources}
+    </span>
+    <span class="transparency-item">
+      <span class="transparency-icon">⚙️</span>
+      ${t('engineVersionLabel')}: ${version}
+    </span>
+    <span class="transparency-item">
+      <span class="transparency-icon">✅</span>
+      ${t('noConflict')}
+    </span>
+  `;
+}
+
+function renderMethodology(result) {
+  const lang = getLang();
+  let section = document.getElementById('methodologySection');
+  if (!section) {
+    section = document.createElement('div');
+    section.id = 'methodologySection';
+    section.className = 'methodology-section fade-in';
+    const disclaimer = document.querySelector('.disclaimer');
+    if (disclaimer) disclaimer.before(section);
+  }
+  const text = lang === 'ko'
+    ? (result.methodology || '')
+    : (result.methodology_en || '');
+
+  section.innerHTML = `
+    <div class="methodology-header" onclick="this.parentNode.classList.toggle('open')">
+      <h3>${t('methodologyTitle')}</h3>
+      <span class="methodology-toggle-text">${t('methodologyToggle')}</span>
+    </div>
+    <div class="methodology-body">
+      <p>${text}</p>
+    </div>
+  `;
 }
 
 /* ---------- Language Toggle ---------- */

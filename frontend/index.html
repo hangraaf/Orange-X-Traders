@@ -102,9 +102,16 @@
           <div class="header-logo">
             <div class="header-logo-mark">
               <svg class="logo-svg-sm" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="orangeGradHdr" cx="45%" cy="40%" r="55%">
+                    <stop offset="0%" stop-color="#e8a96a"/>
+                    <stop offset="70%" stop-color="#d4956a"/>
+                    <stop offset="100%" stop-color="#c47f55"/>
+                  </radialGradient>
+                </defs>
                 <path d="M60 38 C60 28 58 22 60 18" stroke="#8B6914" stroke-width="3" fill="none" stroke-linecap="round"/>
                 <g class="leaf-sway"><path d="M60 22 C65 14 78 10 82 16 C78 20 66 22 60 22Z" fill="#5da65d"/><path d="M60 22 C68 15 78 13 82 16" stroke="#4a8c4a" stroke-width="1" fill="none"/></g>
-                <ellipse cx="60" cy="72" rx="42" ry="40" fill="url(#orangeGradSm)"/>
+                <ellipse cx="60" cy="72" rx="42" ry="40" fill="url(#orangeGradHdr)"/>
                 <ellipse cx="48" cy="60" rx="16" ry="12" fill="rgba(255,255,255,0.12)"/>
                 <g transform="translate(60,72)"><line x1="-18" y1="-18" x2="8" y2="12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="8" y1="12" x2="18" y2="22" stroke="#f5f3ef" stroke-width="5" stroke-linecap="round"/><line x1="8" y1="12" x2="18" y2="22" stroke="#ddd" stroke-width="3" stroke-linecap="round"/></g>
                 <g transform="translate(60,72)"><line x1="-18" y1="22" x2="-8" y2="12" stroke="#f5f3ef" stroke-width="5" stroke-linecap="round"/><line x1="-18" y1="22" x2="-8" y2="12" stroke="#ddd" stroke-width="3" stroke-linecap="round"/><line x1="-8" y1="12" x2="18" y2="-18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="14" y1="-14" x2="20" y2="-22" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="-12" x2="24" y2="-17" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="-16" x2="15" y2="-25" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
@@ -156,8 +163,8 @@
     </main>
   </section>
 
-  <script src="js/i18n.js?v=3"></script>
-  <script src="js/charts.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/i18n.js?v=4"></script>
+  <script src="js/charts.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

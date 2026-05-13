@@ -1,10 +1,21 @@
 """Orange X Traders – AI-powered stock recommendation platform."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.routers import analysis, stocks
+
+
+class NoCacheMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response: Response = await call_next(request)
+        ct = response.headers.get("content-type", "")
+        if any(t in ct for t in ("text/html", "javascript", "text/css")):
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        return response
+
 
 app = FastAPI(
     title="Orange X Traders",
@@ -12,6 +23,7 @@ app = FastAPI(
     version="0.1.0",
 )
 
+app.add_middleware(NoCacheMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
